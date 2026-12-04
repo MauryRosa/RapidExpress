@@ -11,8 +11,8 @@ Proyecto de Evaluación Parcial 3 de Programación de Base de Datos.
 
 ## Integrantes
 
-- U20240840 - Nombre completo.
-- U20240848 - Nombre completo.
+- U20240840 - Mauricio Antonio Bustillo Rosales
+- U20240848 - Henry Fernando Portillo Luna
 
 ## Descripción
 
