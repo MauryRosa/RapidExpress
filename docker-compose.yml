@@ -1,12 +1,11 @@
+name: rapidexpress-u20240840-u20240848
+
 services:
   aplicacion:
     build: .
-    container_name: project
+    container_name: U20240840-U20240848
     ports:
-      - "3000:3000"
+      - "9026:3000"
     env_file:
       - .env
-    volumes:
-      - .:/app
-      - /app/node_modules
     restart: unless-stopped
