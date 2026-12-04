@@ -3,197 +3,99 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión NoSQL</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>RapidExpress | Sistema de Gestión</title>
+
+    <link rel="stylesheet" href="estilos.css">
 </head>
-<body class="bg-light">
 
-<nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-        <span class="navbar-brand">Sistema de Gestión NoSQL</span>
-        <span class="text-white">MongoDB Atlas + Docker</span>
-    </div>
-</nav>
+<body>
 
-<div class="container py-4">
+    <!-- Menú lateral -->
+    <aside class="sidebar">
 
-    <h3>Administración de productos</h3>
-    <p class="text-secondary">Gestión de documentos almacenados en MongoDB.</p>
+        <h2>RapidExpress</h2>
+        <p>Sistema de gestión</p>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-            <h5 id="tituloFormulario">Registrar producto</h5>
+        <nav>
+            <button onclick="mostrarInicio()">
+                Inicio
+            </button>
 
-            <form id="formulario" class="row g-3">
-                <input type="hidden" id="id">
+            <button onclick="mostrarCRUD('envios')">
+                Envíos
+            </button>
 
-                <div class="col-md-6">
-                    <label class="form-label">Nombre</label>
-                    <input id="nombre" class="form-control" required>
-                </div>
+            <button onclick="mostrarCRUD('repartidores')">
+                Repartidores
+            </button>
 
-                <div class="col-md-6">
-                    <label class="form-label">Categoría</label>
-                    <input id="categoria" class="form-control" required>
-                </div>
+            <button onclick="mostrarCRUD('pagos')">
+                Pagos
+            </button>
 
-                <div class="col-md-6">
-                    <label class="form-label">Precio</label>
-                    <input id="precio" type="number" min="0"
-                           step="0.01" class="form-control" required>
-                </div>
+            <button onclick="mostrarConsultas()">
+                Consultas
+            </button>
+        </nav>
 
-                <div class="col-md-6">
-                    <label class="form-label">Stock</label>
-                    <input id="stock" type="number" min="0"
-                           step="1" class="form-control" required>
-                </div>
+        <footer>RapidExpress - 2026</footer>
 
-                <div class="col-12">
-                    <button class="btn btn-primary" type="submit">
-                        Guardar producto
-                    </button>
-                    <button class="btn btn-secondary" type="button"
-                            onclick="limpiar()">
-                        Limpiar
-                    </button>
-                </div>
-            </form>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="contenido">
+
+        <header class="encabezado">
+            <h1 id="titulo">Panel de control</h1>
+            <span>RapidExpress</span>
+        </header>
+
+        <!-- Mensajes de éxito y error -->
+        <div id="mensaje" hidden></div>
+
+        <!-- Contenido generado desde JavaScript -->
+        <section id="vista"></section>
+
+    </main>
+
+    <!-- Ventana para registrar y editar -->
+    <dialog id="modal">
+
+        <div class="modal-header">
+            <h2 id="tituloModal">Nuevo registro</h2>
+
+            <button class="cerrar"
+                    onclick="cerrarModal()">
+                &times;
+            </button>
         </div>
-    </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <div class="d-flex justify-content-between mb-3">
-                <h5>Productos registrados</h5>
-                <button class="btn btn-success btn-sm"
-                        onclick="cargarProductos()">
-                    Actualizar
+        <form id="formulario">
+
+            <div id="camposFormulario"></div>
+
+            <div class="acciones">
+                <button type="button"
+                        class="btn-secundario"
+                        onclick="cerrarModal()">
+                    Cancelar
+                </button>
+
+                <button type="submit"
+                        class="btn-primario">
+                    Guardar
                 </button>
             </div>
 
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Nombre</th>
-                            <th>Categoría</th>
-                            <th>Precio</th>
-                            <th>Stock</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabla"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
+        </form>
 
-<script>
-const API = "/api/productos";
-let lista = [];
+    </dialog>
 
-async function cargarProductos() {
-    const respuesta = await fetch(API);
-    lista = await respuesta.json();
-
-    document.getElementById("tabla").innerHTML =
-        lista.map(p => `
-        <tr>
-            <td>${escapar(p.nombre)}</td>
-            <td>${escapar(p.categoria)}</td>
-            <td>$${p.precio}</td>
-            <td>${p.stock}</td>
-            <td>
-                <button class="btn btn-warning btn-sm"
-                    onclick="editar('${p._id}')">Editar</button>
-
-                <button class="btn btn-danger btn-sm"
-                    onclick="eliminar('${p._id}')">Eliminar</button>
-            </td>
-        </tr>
-    `).join("");
-}
-
-function escapar(valor) {
-    return String(valor).replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;",
-        '"': "&quot;", "'": "&#39;"
-    })[c]);
-}
-
-document.getElementById("formulario")
-.addEventListener("submit", async e => {
-    e.preventDefault();
-
-    const id = document.getElementById("id").value;
-
-    const datos = {
-        nombre: document.getElementById("nombre").value.trim(),
-        categoria: document.getElementById("categoria").value.trim(),
-        precio: Number(document.getElementById("precio").value),
-        stock: Number(document.getElementById("stock").value)
-    };
-
-    const respuesta = await fetch(
-        id ? `${API}/${id}` : API,
-        {
-            method: id ? "PUT" : "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(datos)
-        }
-    );
-
-    if (!respuesta.ok) {
-        alert("No se pudo guardar el producto");
-        return;
-    }
-
-    limpiar();
-    cargarProductos();
-});
-
-function editar(id) {
-    const p = lista.find(x => x._id === id);
-
-    document.getElementById("id").value = p._id;
-    document.getElementById("nombre").value = p.nombre;
-    document.getElementById("categoria").value = p.categoria;
-    document.getElementById("precio").value = p.precio;
-    document.getElementById("stock").value = p.stock;
-
-    document.getElementById("tituloFormulario").textContent =
-        "Actualizar producto";
-}
-
-async function eliminar(id) {
-    if (!confirm("¿Desea eliminar este producto?")) return;
-
-    const respuesta = await fetch(`${API}/${id}`, {
-        method: "DELETE"
-    });
-
-    if (!respuesta.ok) {
-        alert("No se pudo eliminar");
-        return;
-    }
-
-    cargarProductos();
-}
-
-function limpiar() {
-    document.getElementById("formulario").reset();
-    document.getElementById("id").value = "";
-    document.getElementById("tituloFormulario").textContent =
-        "Registrar producto";
-}
-
-cargarProductos();
-</script>
+    <script src="app.js"></script>
 
 </body>
 </html>
